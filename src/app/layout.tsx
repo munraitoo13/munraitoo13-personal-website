@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import { CommandPalette } from "@/components/common/CommandPalette";
 import { Footer } from "@/components/common/Footer";
 import { Navbar } from "@/components/common/Navbar";
 import { ScrollTop } from "@/components/common/ScrollTop";
+import {
+  MotionProvider,
+  ScrollProgressBar,
+} from "@/components/motion/MotionPrimitives";
 import "@/styles/main.css";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/ReactToastify.min.css";
+import { Toaster } from "sonner";
 
 const schibstedGrotesk = Schibsted_Grotesk({
   subsets: ["latin"],
@@ -62,36 +66,35 @@ export default async function RootLayout({
     >
       <body className="bg-background text-secondary font-sans antialiased">
         <NextIntlClientProvider messages={messages}>
-          <a
-            href="#main-content"
-            className="bg-background-contrast text-primary sr-only z-50 border border-[var(--color-border-strong)] px-4 py-3 font-mono text-xs focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
-          >
-            Skip to main content
-          </a>
+          <MotionProvider>
+            <ScrollProgressBar />
+            <CommandPalette />
+            <a
+              href="#main-content"
+              className="bg-background-contrast text-primary sr-only z-50 border border-[var(--color-border-strong)] px-4 py-3 font-mono text-xs focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+            >
+              Skip to main content
+            </a>
 
-          <ToastContainer
-            position="top-right"
-            autoClose={5000}
-            hideProgressBar={true}
-            newestOnTop={true}
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="dark"
-            toastClassName="!rounded-none !bg-background-contrast !text-primary !border !border-[var(--color-border-strong)] !shadow-none !font-sans !text-sm"
-          />
+            <Toaster
+              position="top-right"
+              theme="dark"
+              toastOptions={{
+                className:
+                  "!rounded-none !bg-background-contrast !text-primary !border !border-[var(--color-border-strong)] !shadow-none !font-sans !text-sm",
+              }}
+            />
 
-          <div className="flex min-h-dvh flex-col">
-            <Navbar />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <Footer />
-          </div>
+            <div className="flex min-h-dvh flex-col">
+              <Navbar />
+              <main id="main-content" className="flex-1">
+                {children}
+              </main>
+              <Footer />
+            </div>
 
-          <ScrollTop />
+            <ScrollTop />
+          </MotionProvider>
         </NextIntlClientProvider>
 
         <GoogleAnalytics gaId={gaId} />

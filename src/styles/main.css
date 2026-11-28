@@ -90,6 +90,20 @@
 
 @utility tui-hero-surface {
   background-color: var(--color-accent);
+  background-image:
+    radial-gradient(110% 85% at 88% 12%, rgba(255, 255, 255, 0.12) 0%, transparent 58%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: auto, 64px 64px, 64px 64px;
+}
+
+@utility ledger-spotlight {
+  position: relative;
+  background-image: radial-gradient(
+    420px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(236, 235, 230, 0.045),
+    transparent 65%
+  );
 }
 
 @utility prose-neutral {

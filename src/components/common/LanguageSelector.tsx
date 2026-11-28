@@ -2,8 +2,10 @@
 
 import { LANGUAGES } from "@/constants/constants";
 import type { Locale } from "@/i18n/config";
+import { SPRING_SNAPPY } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { setUserLocale } from "@/utils/userLocale";
+import { motion } from "motion/react";
 import { useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -55,17 +57,28 @@ export function LanguageSelector({
             disabled={isPending}
             onClick={() => handleLocaleChange(locale)}
             className={cn(
-              "motion-press inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-3 disabled:cursor-wait",
+              "motion-press relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-3 disabled:cursor-wait",
               isActive
                 ? tone === "hero"
-                  ? "bg-white font-semibold text-background"
-                  : "bg-accent text-accent-contrast font-semibold"
+                  ? "font-semibold text-background"
+                  : "text-accent-contrast font-semibold"
                 : tone === "hero"
                   ? "text-white/95 hover:bg-white/10 hover:text-white"
                   : "text-secondary hover:text-primary",
             )}
           >
-            {shortLabel}
+            {isActive && (
+              <motion.span
+                layoutId={`lang-pill-${tone}`}
+                transition={SPRING_SNAPPY}
+                aria-hidden="true"
+                className={cn(
+                  "absolute inset-0",
+                  tone === "hero" ? "bg-white" : "bg-accent",
+                )}
+              />
+            )}
+            <span className="relative z-10">{shortLabel}</span>
           </button>
         );
       })}

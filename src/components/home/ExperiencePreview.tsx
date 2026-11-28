@@ -1,3 +1,4 @@
+import { Reveal, SpotlightSurface } from "@/components/motion/MotionPrimitives";
 import type { ExperiencesData } from "@/types/types";
 import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -19,17 +20,18 @@ export async function ExperiencePreview({ data }: { data: ExperiencesData }) {
 
           <Link
             href="/experiences"
-            className="text-secondary hover:text-primary inline-flex min-h-11 items-center gap-2 text-sm font-medium transition-colors"
+            className="group text-secondary hover:text-primary inline-flex min-h-11 items-center gap-2 text-sm font-medium transition-colors"
           >
             <span>{t("viewFullTimeline")}</span>
-            <ArrowRight className="text-accent-text size-4" strokeWidth={1.75} />
+            <ArrowRight className="motion-arrow-right text-accent-text size-4" strokeWidth={1.75} />
           </Link>
         </div>
 
-        <div className="grid border border-[var(--color-border)] lg:grid-cols-12">
-          <div className="divide-y divide-[var(--color-border)] border-b border-[var(--color-border)] lg:col-span-8 lg:border-r lg:border-b-0">
-            {data.work.map((job) => (
-              <div key={job.id} className="space-y-4 p-6 md:p-8">
+        <Reveal>
+          <SpotlightSurface className="grid border border-[var(--color-border)] lg:grid-cols-12">
+            <div className="divide-y divide-[var(--color-border)] border-b border-[var(--color-border)] lg:col-span-8 lg:border-r lg:border-b-0">
+              {data.work.map((job) => (
+                <div key={job.id} className="motion-surface-hover space-y-4 p-6 md:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums">
                   <span className="text-accent-text">{job.period}</span>
                   <span className="text-tertiary">{job.location}</span>
@@ -104,8 +106,9 @@ export async function ExperiencePreview({ data }: { data: ExperiencesData }) {
                 </div>
               </div>
             </div>
-          </aside>
-        </div>
+            </aside>
+          </SpotlightSurface>
+        </Reveal>
       </div>
     </section>
   );

@@ -23,7 +23,7 @@ export default async function Page() {
       <Header pageTitle={t("title")} pageDescription={t("description")} />
 
       <div className="tui-rail px-6 py-12 md:py-16">
-        <Projects projects={projects} />
+        <Projects projects={projects} locale={locale} />
       </div>
     </>
   );

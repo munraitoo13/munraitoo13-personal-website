@@ -2,6 +2,7 @@ import { CopyEmailButton } from "@/components/common/CopyEmailButton";
 import { Header } from "@/components/common/Header";
 import { Socials } from "@/components/common/Socials";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { Reveal, SpotlightSurface } from "@/components/motion/MotionPrimitives";
 import { CONTACT_EMAIL } from "@/constants/constants";
 import { getTranslations } from "next-intl/server";
 
@@ -22,7 +23,8 @@ export default async function Page() {
       <Header pageTitle={t("title")} pageDescription={t("description")} />
 
       <div className="tui-rail px-6 py-12 md:py-16">
-        <div className="grid border border-[var(--color-border)] lg:grid-cols-12">
+        <Reveal>
+          <SpotlightSurface className="grid border border-[var(--color-border)] lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-8 border-b border-[var(--color-border)] p-6 md:p-8 lg:col-span-5 lg:border-r lg:border-b-0">
             <div className="space-y-6">
               <div>
@@ -87,7 +89,8 @@ export default async function Page() {
               <ContactForm />
             </div>
           </div>
-        </div>
+        </SpotlightSurface>
+        </Reveal>
       </div>
     </>
   );

@@ -8,8 +8,10 @@ import {
   getProfessionalLinks,
 } from "@/constants/constants";
 import useClickOutside from "@/hooks/useClickOutside";
+import { EASE_OUT, SPRING_SNAPPY } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Command, Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -95,23 +97,51 @@ export function Navbar() {
                 href={href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center text-sm font-medium transition-colors duration-150 ease",
+                  "relative inline-flex min-h-11 items-center text-sm font-medium transition-colors duration-150 ease",
                   isHome
                     ? isActive
-                      ? "text-white underline decoration-white underline-offset-8"
-                      : "text-white/95 hover:text-white hover:underline hover:decoration-white/60 hover:underline-offset-8"
+                      ? "text-white"
+                      : "text-white/90 hover:text-white"
                     : isActive
-                      ? "text-primary underline decoration-accent-text underline-offset-8"
+                      ? "text-primary"
                       : "text-secondary hover:text-primary",
                 )}
               >
-                {name}
+                <span>{name}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-indicator"
+                    transition={SPRING_SNAPPY}
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute right-0 bottom-2 left-0 h-[2px]",
+                      isHome ? "bg-white" : "bg-accent-text",
+                    )}
+                  />
+                )}
               </Link>
             );
           })}
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          <button
+            type="button"
+            aria-label="Open command menu"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("open-command-palette"))
+            }
+            className={cn(
+              "motion-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 border px-3 font-mono text-xs transition-colors",
+              isHome
+                ? "border-white/40 bg-transparent text-white hover:bg-white/10"
+                : "border-[var(--color-border)] bg-background-contrast text-secondary hover:border-[var(--color-border-strong)] hover:text-primary",
+            )}
+          >
+            <Command className="size-3.5" strokeWidth={1.75} />
+            <span>K</span>
+          </button>
+
           <LanguageSelector tone={isHome ? "hero" : "default"} />
 
           <Link
@@ -150,57 +180,75 @@ export function Navbar() {
         </button>
       </div>
 
-      {isOpen && (
-        <div className="motion-drawer bg-background border-t border-[var(--color-border)] px-6 py-6 md:hidden">
-          <nav
-            aria-label="Mobile navigation"
-            className="flex flex-col divide-y divide-[var(--color-border)] border border-[var(--color-border)]"
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
+            className="bg-background border-t border-[var(--color-border)] px-6 py-6 md:hidden"
           >
-            {navLinks.map(({ href, name }) => {
-              const isActive =
-                pathname === href || pathname.startsWith(`${href}/`);
-
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={() => setIsOpen(false)}
-                  className={cn(
-                    "flex min-h-11 items-center justify-between px-4 py-3 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-background-contrast text-primary"
-                      : "text-secondary hover:bg-background-contrast hover:text-primary",
-                  )}
-                >
-                  <span>{name}</span>
-                  <ArrowUpRight
-                    className={cn(
-                      "size-3.5",
-                      isActive ? "text-accent-text" : "text-tertiary",
-                    )}
-                    strokeWidth={1.75}
-                  />
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="mt-5 flex items-center justify-between gap-4">
-            <LanguageSelector />
-
-            <Link
-              href={RESUME_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClasses({ size: "sm", variant: "primary" })}
+            <nav
+              aria-label="Mobile navigation"
+              className="flex flex-col divide-y divide-[var(--color-border)] border border-[var(--color-border)]"
             >
-              <span>{th("resume")}</span>
-              <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
-            </Link>
-          </div>
-        </div>
-      )}
+              {navLinks.map(({ href, name }, idx) => {
+                const isActive =
+                  pathname === href || pathname.startsWith(`${href}/`);
+
+                return (
+                  <motion.div
+                    key={href}
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: 0.2,
+                      delay: idx * 0.03,
+                      ease: EASE_OUT,
+                    }}
+                  >
+                    <Link
+                      href={href}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => setIsOpen(false)}
+                      className={cn(
+                        "flex min-h-11 items-center justify-between px-4 py-3 text-sm font-medium transition-colors",
+                        isActive
+                          ? "bg-background-contrast text-primary"
+                          : "text-secondary hover:bg-background-contrast hover:text-primary",
+                      )}
+                    >
+                      <span>{name}</span>
+                      <ArrowUpRight
+                        className={cn(
+                          "size-3.5",
+                          isActive ? "text-accent-text" : "text-tertiary",
+                        )}
+                        strokeWidth={1.75}
+                      />
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </nav>
+
+            <div className="mt-5 flex items-center justify-between gap-4">
+              <LanguageSelector />
+
+              <Link
+                href={RESUME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClasses({ size: "sm", variant: "primary" })}
+              >
+                <span>{th("resume")}</span>
+                <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

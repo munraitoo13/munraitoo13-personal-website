@@ -35,6 +35,7 @@ export default async function Page() {
 
       <FeaturedProjects
         projects={projects}
+        locale={locale}
         sectionLabel={t("projectsSectionLabel")}
         sectionTitle={t("projectsSectionTitle")}
         viewAllLabel={t("viewAllProjects")}

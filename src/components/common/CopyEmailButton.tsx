@@ -1,7 +1,9 @@
 "use client";
 
+import { EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { AlertCircle, Check, Copy } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
 type CopyEmailButtonProps = {
@@ -40,22 +42,45 @@ export function CopyEmailButton({
         className,
       )}
     >
-      {status === "copied" ? (
-        <>
-          <Check className="text-accent-text size-3.5" strokeWidth={1.75} />
-          <span>{copiedLabel}</span>
-        </>
-      ) : status === "error" ? (
-        <>
-          <AlertCircle className="text-accent-text size-3.5" strokeWidth={1.75} />
-          <span>{email}</span>
-        </>
-      ) : (
-        <>
-          <Copy className="size-3.5" strokeWidth={1.75} />
-          <span>{label}</span>
-        </>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        {status === "copied" ? (
+          <motion.span
+            key="copied"
+            initial={{ opacity: 0, scale: 0.96, filter: "blur(2px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 0.96, filter: "blur(2px)" }}
+            transition={{ duration: 0.16, ease: EASE_OUT }}
+            className="inline-flex items-center gap-2"
+          >
+            <Check className="text-accent-text size-3.5" strokeWidth={1.75} />
+            <span>{copiedLabel}</span>
+          </motion.span>
+        ) : status === "error" ? (
+          <motion.span
+            key="error"
+            initial={{ opacity: 0, scale: 0.96, filter: "blur(2px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 0.96, filter: "blur(2px)" }}
+            transition={{ duration: 0.16, ease: EASE_OUT }}
+            className="inline-flex items-center gap-2"
+          >
+            <AlertCircle className="text-accent-text size-3.5" strokeWidth={1.75} />
+            <span>{email}</span>
+          </motion.span>
+        ) : (
+          <motion.span
+            key="idle"
+            initial={{ opacity: 0, scale: 0.96, filter: "blur(2px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 0.96, filter: "blur(2px)" }}
+            transition={{ duration: 0.16, ease: EASE_OUT }}
+            className="inline-flex items-center gap-2"
+          >
+            <Copy className="size-3.5" strokeWidth={1.75} />
+            <span>{label}</span>
+          </motion.span>
+        )}
+      </AnimatePresence>
     </button>
   );
 }

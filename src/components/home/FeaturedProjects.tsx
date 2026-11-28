@@ -1,13 +1,19 @@
 "use client";
 
+import { ProjectSchematic } from "@/components/home/ProjectSchematic";
+import { SpotlightSurface } from "@/components/motion/MotionPrimitives";
+import type { Locale } from "@/i18n/config";
+import { EASE_OUT, SPRING_SNAPPY } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { CuratedProject } from "@/types/types";
 import { ArrowRight, ArrowUpRight, ChevronDown, Lock } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
 type FeaturedProjectsProps = {
   projects: CuratedProject[];
+  locale: Locale;
   sectionLabel: string;
   sectionTitle: string;
   viewAllLabel: string;
@@ -18,6 +24,7 @@ type FeaturedProjectsProps = {
 
 export function FeaturedProjects({
   projects,
+  locale,
   sectionLabel,
   sectionTitle,
   viewAllLabel,
@@ -55,7 +62,7 @@ export function FeaturedProjects({
   };
 
   return (
-    <section className="border-b border-[var(--color-border)]">
+    <section id="featured-projects" className="border-b border-[var(--color-border)]">
       <div className="tui-rail px-6 pt-20 pb-16 md:pt-28 md:pb-20">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <div className="space-y-2">
@@ -90,12 +97,12 @@ export function FeaturedProjects({
                     isOpen ? "bg-background-contrast" : "hover:bg-background-contrast/50",
                   )}
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <h3 className="text-primary text-lg font-semibold">
                         {project.name}
                       </h3>
-                      <span className="text-accent-text font-mono text-xs">
+                      <span className="text-accent-text shrink-0 whitespace-nowrap font-mono text-xs">
                         {project.status}
                       </span>
                     </div>
@@ -127,6 +134,8 @@ export function FeaturedProjects({
                         </p>
                       ))}
                     </div>
+
+                    <ProjectSchematic projectId={project.id} locale={locale} compact />
 
                     <p className="text-tertiary font-mono text-xs leading-relaxed">
                       {project.stack.join(" · ")}
@@ -172,7 +181,7 @@ export function FeaturedProjects({
         </div>
 
         {/* Desktop accessible split ledger */}
-        <div className="hidden border border-[var(--color-border)] lg:grid lg:grid-cols-12">
+        <SpotlightSurface className="hidden border border-[var(--color-border)] lg:grid lg:grid-cols-12">
           <div
             role="tablist"
             aria-label={sectionLabel}
@@ -199,24 +208,43 @@ export function FeaturedProjects({
                   onClick={() => setActiveIndex(idx)}
                   onKeyDown={(event) => handleTabKeyDown(event, idx)}
                   className={cn(
-                    "motion-press-subtle flex w-full cursor-pointer flex-col gap-1.5 border-l-2 p-6 text-left",
+                    "motion-press-subtle relative flex w-full cursor-pointer flex-col gap-1.5 p-6 text-left transition-colors duration-150",
                     isActive
-                      ? "border-l-accent bg-background-contrast"
-                      : "hover:bg-background-contrast/50 border-l-transparent bg-transparent",
+                      ? "bg-background-contrast"
+                      : "hover:bg-background-contrast/50 bg-transparent",
                   )}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="featured-project-indicator"
+                      transition={SPRING_SNAPPY}
+                      aria-hidden="true"
+                      className="bg-accent absolute top-0 bottom-0 left-0 w-[2px]"
+                    />
+                  )}
+
                   <div className="flex w-full items-center justify-between gap-3">
-                    <h3
-                      className={cn(
-                        "text-xl font-semibold tracking-tight",
-                        isActive ? "text-primary" : "text-secondary",
-                      )}
-                    >
-                      {project.name}
-                    </h3>
+                    <div className="flex items-baseline gap-2.5">
+                      <span
+                        className={cn(
+                          "font-mono text-xs tabular-nums",
+                          isActive ? "text-accent-text" : "text-tertiary",
+                        )}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <h3
+                        className={cn(
+                          "text-xl font-semibold tracking-tight",
+                          isActive ? "text-primary" : "text-secondary",
+                        )}
+                      >
+                        {project.name}
+                      </h3>
+                    </div>
                     <span
                       className={cn(
-                        "font-mono text-xs",
+                        "shrink-0 whitespace-nowrap font-mono text-xs",
                         isActive ? "text-accent-text" : "text-tertiary",
                       )}
                     >
@@ -237,84 +265,94 @@ export function FeaturedProjects({
             })}
           </div>
 
-          <div
-            key={activeProject.id}
-            id={`featured-panel-${activeProject.id}`}
-            role="tabpanel"
-            aria-labelledby={`featured-tab-${activeProject.id}`}
-            className="motion-panel bg-background-contrast flex flex-col justify-between gap-8 p-8 lg:col-span-7"
-          >
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
-                <span className="text-accent-text font-mono text-xs">
-                  {activeProject.status}
-                </span>
-                <span className="text-tertiary font-mono text-xs">
-                  {activeProject.stack.slice(0, 3).join(" · ")}
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <h3 className="text-primary text-2xl font-semibold tracking-tight md:text-3xl">
-                  {activeProject.name}
-                </h3>
-                <p className="text-secondary max-w-[65ch] text-base leading-relaxed">
-                  {activeProject.summary}
-                </p>
-              </div>
-
-              <div className="grid divide-y divide-[var(--color-border)] border-y border-[var(--color-border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                {activeProject.metrics.map((metric) => (
-                  <p
-                    key={metric}
-                    className="text-primary py-3.5 pr-4 font-mono text-xs leading-snug tabular-nums sm:px-4 sm:first:pl-0"
-                  >
-                    {metric}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-4 pt-2">
-              <p className="text-tertiary font-mono text-xs leading-relaxed">
-                {activeProject.stack.join(" · ")}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-6 border-t border-[var(--color-border)] pt-4 text-sm font-medium">
-                {activeProject.liveUrl && (
-                  <Link
-                    href={activeProject.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group motion-press-subtle text-primary hover:text-accent-text inline-flex min-h-11 items-center gap-1.5"
-                  >
-                    <span>{visitLiveLabel}</span>
-                    <ArrowUpRight className="motion-arrow-up-right size-4" strokeWidth={1.75} />
-                  </Link>
-                )}
-
-                {activeProject.repoUrl ? (
-                  <Link
-                    href={activeProject.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group motion-press-subtle text-primary hover:text-accent-text inline-flex min-h-11 items-center gap-1.5"
-                  >
-                    <span>{viewRepoLabel}</span>
-                    <ArrowUpRight className="motion-arrow-up-right size-4" strokeWidth={1.75} />
-                  </Link>
-                ) : (
-                  activeProject.isPrivateRepo && (
-                    <span className="text-tertiary inline-flex items-center gap-1.5 font-mono text-xs">
-                      <Lock className="size-3.5" strokeWidth={1.75} />
-                      <span>{privateRepoLabel}</span>
+          <div className="bg-background-contrast lg:col-span-7">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeProject.id}
+                id={`featured-panel-${activeProject.id}`}
+                role="tabpanel"
+                aria-labelledby={`featured-tab-${activeProject.id}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: EASE_OUT }}
+                className="flex h-full flex-col justify-between gap-6 p-8"
+              >
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
+                    <span className="text-accent-text font-mono text-xs">
+                      {activeProject.status}
                     </span>
-                  )
-                )}
-              </div>
-            </div>
+                    <span className="text-tertiary font-mono text-xs">
+                      {activeProject.stack.slice(0, 3).join(" · ")}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <h3 className="text-primary text-2xl font-semibold tracking-tight md:text-3xl">
+                      {activeProject.name}
+                    </h3>
+                    <p className="text-secondary max-w-[65ch] text-base leading-relaxed">
+                      {activeProject.summary}
+                    </p>
+                  </div>
+
+                  <div className="grid divide-y divide-[var(--color-border)] border-y border-[var(--color-border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                    {activeProject.metrics.map((metric) => (
+                      <p
+                        key={metric}
+                        className="text-primary py-3 pr-4 font-mono text-xs leading-snug tabular-nums sm:px-4 sm:first:pl-0"
+                      >
+                        {metric}
+                      </p>
+                    ))}
+                  </div>
+
+                  <ProjectSchematic projectId={activeProject.id} locale={locale} />
+                </div>
+
+                <div className="space-y-4 pt-2">
+                  <p className="text-tertiary font-mono text-xs leading-relaxed">
+                    {activeProject.stack.join(" · ")}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-6 border-t border-[var(--color-border)] pt-4 text-sm font-medium">
+                    {activeProject.liveUrl && (
+                      <Link
+                        href={activeProject.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group motion-press-subtle text-primary hover:text-accent-text inline-flex min-h-11 items-center gap-1.5"
+                      >
+                        <span>{visitLiveLabel}</span>
+                        <ArrowUpRight className="motion-arrow-up-right size-4" strokeWidth={1.75} />
+                      </Link>
+                    )}
+
+                    {activeProject.repoUrl ? (
+                      <Link
+                        href={activeProject.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group motion-press-subtle text-primary hover:text-accent-text inline-flex min-h-11 items-center gap-1.5"
+                      >
+                        <span>{viewRepoLabel}</span>
+                        <ArrowUpRight className="motion-arrow-up-right size-4" strokeWidth={1.75} />
+                      </Link>
+                    ) : (
+                      activeProject.isPrivateRepo && (
+                        <span className="text-tertiary inline-flex items-center gap-1.5 font-mono text-xs">
+                          <Lock className="size-3.5" strokeWidth={1.75} />
+                          <span>{privateRepoLabel}</span>
+                        </span>
+                      )
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
-        </div>
+        </SpotlightSurface>
       </div>
     </section>
   );

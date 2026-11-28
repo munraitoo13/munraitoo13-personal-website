@@ -1,4 +1,7 @@
 import { buttonClasses } from "@/components/common/Button";
+import { ProjectSchematic } from "@/components/home/ProjectSchematic";
+import { Reveal, SpotlightSurface } from "@/components/motion/MotionPrimitives";
+import type { Locale } from "@/i18n/config";
 import type { CuratedProject } from "@/types/types";
 import { ArrowUpRight, Lock } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -6,7 +9,13 @@ import Link from "next/link";
 
 const GITHUB_PROFILE_URL = "https://github.com/munraitoo13";
 
-export async function Projects({ projects }: { projects: CuratedProject[] }) {
+export async function Projects({
+  projects,
+  locale,
+}: {
+  projects: CuratedProject[];
+  locale: Locale;
+}) {
   const t = await getTranslations("Projects");
 
   return (
@@ -31,10 +40,9 @@ export async function Projects({ projects }: { projects: CuratedProject[] }) {
             const isLead = idx === 0;
 
             return (
-              <article
-                key={id}
-                className="motion-surface-hover grid gap-8 px-2 py-10 md:px-4 md:py-12 lg:grid-cols-12 lg:gap-10"
-              >
+              <Reveal key={id} delay={idx * 0.05}>
+                <SpotlightSurface>
+                  <article className="motion-surface-hover grid gap-8 px-2 py-10 md:px-4 md:py-12 lg:grid-cols-12 lg:gap-10">
                 <div className="flex flex-col justify-between gap-5 lg:col-span-4">
                   <div className="space-y-2.5">
                     <span className="text-accent-text block font-mono text-xs">
@@ -104,11 +112,15 @@ export async function Projects({ projects }: { projects: CuratedProject[] }) {
                     ))}
                   </div>
 
+                  <ProjectSchematic projectId={id} locale={locale} />
+
                   <p className="text-tertiary font-mono text-xs leading-relaxed">
                     {stack.join(" · ")}
                   </p>
                 </div>
               </article>
+            </SpotlightSurface>
+          </Reveal>
             );
           },
         )}

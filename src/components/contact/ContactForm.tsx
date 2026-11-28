@@ -6,7 +6,7 @@ import { Input } from "@/components/common/Input";
 import { Textarea } from "@/components/common/Textarea";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 type ContactData = {
   name: string;
@@ -37,26 +37,15 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
     try {
       const { success, message } = await sendMail(data);
 
-      toast.update(toastId, {
-        render: success
-          ? tt("messageSent")
-          : `${tt("messageError")} ${message}`,
-        type: success ? "success" : "error",
-        isLoading: false,
-        autoClose: 5000,
-      });
-
       if (success) {
+        toast.success(tt("messageSent"), { id: toastId });
         reset();
+      } else {
+        toast.error(`${tt("messageError")} ${message}`, { id: toastId });
       }
     } catch (error) {
       console.error("Error sending email:", error);
-      toast.update(toastId, {
-        render: tt("messageError"),
-        type: "error",
-        isLoading: false,
-        autoClose: 5000,
-      });
+      toast.error(tt("messageError"), { id: toastId });
     }
   };
 

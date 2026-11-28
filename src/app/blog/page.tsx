@@ -2,6 +2,7 @@ import { FeaturedPost } from "@/components/blog/FeaturedPost";
 import { Posts } from "@/components/blog/Posts";
 import { buttonClasses } from "@/components/common/Button";
 import { Header } from "@/components/common/Header";
+import { Reveal, SpotlightSurface } from "@/components/motion/MotionPrimitives";
 import { getAllPosts } from "@/lib/blog";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -39,10 +40,12 @@ export default async function Page() {
             </p>
           </div>
         ) : (
-          <>
-            <FeaturedPost featuredPost={featuredPost} />
-            <Posts posts={posts} />
-          </>
+          <Reveal>
+            <SpotlightSurface className="space-y-12">
+              <FeaturedPost featuredPost={featuredPost} />
+              <Posts posts={posts} />
+            </SpotlightSurface>
+          </Reveal>
         )}
 
         <section className="flex flex-col justify-between gap-6 border-t border-[var(--color-border)] pt-8 md:flex-row md:items-center">
